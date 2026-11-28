@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="Biểu đồ crypto nến thời gian thực, dùng dữ liệu thị trường Spot công khai từ Binance.">
+  <title>ChartFlow — Biểu đồ crypto thời gian thực</title>
+  <link rel="preconnect" href="https://data-api.binance.vision">
+  <link rel="preconnect" href="https://data-stream.binance.vision">
+  <link rel="preconnect" href="https://unpkg.com">
+  <script src="https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0f14;--panel:#11161d;--panel2:#161c24;--line:#252d38;--text:#e6edf3;--muted:#85909d;--green:#13c784;--red:#ea3943;--blue:#6188ff;--max:1600px}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{color:inherit;cursor:pointer}a{color:inherit}.app{max-width:var(--max);margin:auto;min-height:100vh;display:flex;flex-direction:column}.topbar{height:62px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);background:#0e1319}.brand{display:flex;align-items:center;gap:10px;min-width:214px}.logo{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,#7390ff,#3d5fe0);font-weight:900;color:white}.brand strong{font-size:16px;letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.top-search{position:relative;width:min(390px,38vw)}.top-search input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);padding:0 12px 0 36px;outline:none}.top-search input:focus{border-color:var(--blue)}.search-icon{position:absolute;left:12px;top:8px;color:var(--muted)}.top-note{margin-left:auto;color:var(--muted);font-size:12px}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #29333e;border-radius:99px;padding:6px 10px;color:#aeb8c4;font-size:11px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:#788391}.dot.live{background:var(--green);box-shadow:0 0 10px #13c78480}.layout{display:grid;grid-template-columns:236px minmax(0,1fr);flex:1;min-height:0}.sidebar{border-right:1px solid var(--line);background:#0e1319;padding:17px 12px}.side-head{padding:2px 9px 12px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em}.watchlist{display:grid;gap:3px}.watch{border:0;background:transparent;border-radius:7px;padding:9px 9px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left}.watch:hover,.watch.active{background:#1b2430}.watch.active{box-shadow:inset 2px 0 var(--blue)}.watch b{font-size:13px}.watch small{font-size:11px;color:var(--muted)}.watch .change{grid-column:2;grid-row:1/3;align-self:center;font-size:11px}.up{color:var(--green)}.down{color:var(--red)}.side-help{margin:24px 8px 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.6}.main{min-width:0;padding:18px 20px 10px}.instrument{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.pair{display:flex;align-items:baseline;gap:8px}.pair h1{font-size:21px;margin:0;letter-spacing:-.03em}.pair small{color:var(--muted)}.price{font-size:21px;font-weight:750;letter-spacing:-.025em}.stats{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}.stat small{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}.stat b{font-size:12px;font-weight:650}.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:17px;padding:10px 0;border-block:1px solid var(--line)}.toolbar-label{font-size:11px;color:var(--muted);margin-right:3px}.tool-btn,.time-btn{border:1px solid transparent;background:transparent;border-radius:6px;padding:6px 9px;color:#abb5c0;font-size:12px}.tool-btn:hover,.time-btn:hover{background:var(--panel2);color:var(--text)}.time-btn.active,.tool-btn.active{border-color:#405b9d;background:#1a2740;color:#dce6ff}.toolbar-spacer{flex:1}.chart-wrap{position:relative;margin-top:10px;height:min(65vh,620px);min-height:360px;background:#0b0f14;border:1px solid #1d242d;border-radius:8px;overflow:hidden}.chart{position:absolute;inset:0}.chart-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none;text-align:center;padding:24px}.chart-empty[hidden]{display:none}.connection-note{position:absolute;top:10px;left:12px;z-index:2;color:#99a4b1;font-size:10px;background:#0b0f14c9;border:1px solid #252d38;border-radius:5px;padding:4px 7px;pointer-events:none}.footer{padding:11px 2px 15px;color:#66717e;font-size:10px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.footer a{color:#8793a1}.mobile-watch{display:none}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222b36;border:1px solid #384555;color:#dde5ed;padding:9px 13px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}.toast.show{opacity:1}
+    @media(max-width:980px){.layout{grid-template-columns:190px minmax(0,1fr)}.stats{gap:12px}.brand{min-width:165px}}
+    @media(max-width:700px){.topbar{height:56px;padding:0 12px;gap:10px}.brand{min-width:auto}.brand small,.top-note{display:none}.top-search{width:auto;flex:1}.layout{display:block}.sidebar{display:none}.main{padding:13px 11px 8px}.instrument{gap:10px}.pair h1,.price{font-size:18px}.stats{width:100%;margin:2px 0 0;justify-content:space-between;gap:7px}.stat b{font-size:11px}.toolbar{margin-top:12px;gap:3px}.toolbar-label{display:none}.time-btn,.tool-btn{padding:6px 7px;font-size:11px}.chart-wrap{height:58vh;min-height:330px}.mobile-watch{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.mobile-watch::-webkit-scrollbar{display:none}.mobile-watch button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:7px 9px;font-size:11px;color:#b7c1cd}.mobile-watch button.active{border-color:#405b9d;color:#dce6ff}.footer{font-size:9px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ChartFlow"><span class="logo">C</span><span><strong>ChartFlow</strong><small>Crypto market</small></span></a>
+    <label class="top-search"><span class="search-icon">⌕</span><input id="symbolSearch" type="search" placeholder="Tìm cặp, ví dụ BTCUSDT" autocomplete="off" aria-label="Tìm cặp giao dịch"></label>
+    <div class="top-note">Biểu đồ spot · Không gửi lệnh</div>
+    <div class="pill"><i id="liveDot" class="dot"></i><span id="connectionText">Đang kết nối</span></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-head"><span>DANH SÁCH THEO DÕI</span><span>⋯</span></div>
+      <div class="watchlist" id="watchlist"></div>
+      <div class="side-help">Dữ liệu thị trường Spot công khai từ Binance. Giá có thể khác sàn khác. Đây là biểu đồ tham khảo, không phải khuyến nghị đầu tư.</div>
+    </aside>
+    <main class="main">
+      <section class="instrument" aria-live="polite">
+        <div class="pair"><h1 id="pairName">BTC/USDT</h1><small>Binance · Spot</small></div>
+        <div class="price" id="lastPrice">—</div>
+        <div class="stats">
+          <div class="stat"><small>24h %</small><b id="change24" class="muted">—</b></div>
+          <div class="stat"><small>Cao 24h</small><b id="high24">—</b></div>
+          <div class="stat"><small>Thấp 24h</small><b id="low24">—</b></div>
+          <div class="stat"><small>KL 24h</small><b id="volume24">—</b></div>
+        </div>
+      </section>
+      <nav class="toolbar" aria-label="Cài đặt biểu đồ">
+        <span class="toolbar-label">Khung</span>
+        <button class="time-btn" data-interval="1m">1p</button><button class="time-btn" data-interval="5m">5p</button><button class="time-btn" data-interval="15m">15p</button><button class="time-btn active" data-interval="1h">1g</button><button class="time-btn" data-interval="4h">4g</button><button class="time-btn" data-interval="1d">1N</button>
+        <span class="toolbar-spacer"></span>
+        <button id="chartType" class="tool-btn" title="Chuyển loại biểu đồ">Nến ▾</button>
+        <button id="smaToggle" class="tool-btn active" title="Bật/tắt SMA 20">SMA 20 ✓</button>
+        <button id="resetZoom" class="tool-btn" title="Vừa khít dữ liệu">⤢</button>
+      </nav>
+      <div class="mobile-watch" id="mobileWatch"></div>
+      <section class="chart-wrap" aria-label="Biểu đồ giá crypto">
+        <div class="connection-note" id="feedNote">Binance Spot · Dữ liệu trực tiếp</div>
+        <div id="chart" class="chart"></div>
+        <div id="empty" class="chart-empty" hidden>Đang tải dữ liệu thị trường thật…</div>
+      </section>
+      <footer class="footer"><span>Dữ liệu qua Binance Public Market Data API · Có thể mất kết nối tạm thời</span><span>TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc. · <a href="https://www.tradingview.com/" target="_blank" rel="noopener">tradingview.com</a></span></footer>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  'use strict';
+  const API='https://data-api.binance.vision/api/v3';
+  const WS='wss://data-stream.binance.vision/ws';
+  const COMMON=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','DOGEUSDT','ADAUSDT','LINKUSDT'];
+  const labels={BTCUSDT:'Bitcoin',ETHUSDT:'Ethereum',BNBUSDT:'BNB',SOLUSDT:'Solana',XRPUSDT:'XRP',DOGEUSDT:'Dogecoin',ADAUSDT:'Cardano',LINKUSDT:'Chainlink'};
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  let symbol=localStorage.getItem('chartflow-symbol')||'BTCUSDT';
+  let interval=localStorage.getItem('chartflow-interval')||'1h';
+  let candles=[],socket=null,retryTimer=null,retry=0,refreshToken=0,isLine=false,smaOn=true,toastTimer=null;
+  let validSymbols=new Set(COMMON);
+
+  const chart=LightweightCharts.createChart($('#chart'),{
+    autoSize:true,
+    layout:{background:{type:LightweightCharts.ColorType.Solid,color:'#0b0f14'},textColor:'#8793a1',fontFamily:'Inter, system-ui, sans-serif',fontSize:11,attributionLogo:true},
+    grid:{vertLines:{color:'#171e27'},horzLines:{color:'#171e27'}},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{color:'#52637a',labelBackgroundColor:'#273345'},horzLine:{color:'#52637a',labelBackgroundColor:'#273345'}},
+    rightPriceScale:{borderColor:'#27303a',scaleMargins:{top:.08,bottom:.23}},
+    timeScale:{borderColor:'#27303a',timeVisible:true,secondsVisible:false},
+    localization:{locale:'en-US',priceFormatter:p=>p>=1000?p.toLocaleString('en-US',{maximumFractionDigits:2}):p>=1?p.toLocaleString('en-US',{maximumFractionDigits:4}):p.toLocaleString('en-US',{maximumFractionDigits:7})},
+    handleScroll:{mouseWheel:true,pressedMouseMove:true},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
+  });
+  const candlesSeries=chart.addSeries(LightweightCharts.CandlestickSeries,{upColor:'#13c784',downColor:'#ea3943',borderVisible:false,wickUpColor:'#13c784',wickDownColor:'#ea3943',priceLineVisible:true});
+  const lineSeries=chart.addSeries(LightweightCharts.LineSeries,{color:'#6b91ff',lineWidth:2,visible:false,priceLineVisible:true});
+  const smaSeries=chart.addSeries(LightweightCharts.LineSeries,{color:'#f3b84b',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  const volumeSeries=chart.addSeries(LightweightCharts.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'volume',lastValueVisible:false,priceLineVisible:false});
+  chart.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},borderVisible:false});
+  new ResizeObserver(()=>chart.timeScale().fitContent()).observe($('#chart'));
+
+  function notify(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
+  function setConnection(state,text){$('#liveDot').className='dot'+(state==='live'?' live':'');$('#connectionText').textContent=text}
+  function setActive(){ $$('.time-btn').forEach(b=>b.classList.toggle('active',b.dataset.interval===interval)); $$('.watch').forEach(b=>b.classList.toggle('active',b.dataset.symbol===symbol)); $$('#mobileWatch button').forEach(b=>b.classList.toggle('active',b.dataset.symbol===symbol)); }
+  function formatPrice(n){if(!Number.isFinite(n))return '—';return n>=1000?fmt(n,2):n>=1?fmt(n,4):fmt(n,7)}
+  function toSma(rows){const p=20;return rows.map((r,i)=>i<p-1?null:{time:r.time,value:rows.slice(i-p+1,i+1).reduce((s,x)=>s+x.close,0)/p}).filter(Boolean)}
+  function applyData(){candlesSeries.setData(candles);lineSeries.setData(candles.map(c=>({time:c.time,value:c.close})));smaSeries.setData(toSma(candles));volumeSeries.setData(candles.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'#13c78455':'#ea394355'})));}
+  function updateLast(k){
+    const bar={time:Math.floor(k.t/1000),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v};
+    if(!candles.length||bar.time>candles[candles.length-1].time)candles.push(bar);else candles[candles.length-1]=bar;
+    candlesSeries.update(bar);lineSeries.update({time:bar.time,value:bar.close});
+    volumeSeries.update({time:bar.time,value:bar.volume,color:bar.close>=bar.open?'#13c78455':'#ea394355'});
+    const tail=candles.slice(-20);if(tail.length===20)smaSeries.update({time:bar.time,value:tail.reduce((s,x)=>s+x.close,0)/20});
+    $('#lastPrice').textContent=formatPrice(bar.close);$('#lastPrice').style.color=bar.close>=bar.open?'var(--green)':'var(--red)';
+    $('#empty').hidden=true;
+  }
+  async function get24h(sym,token){try{const r=await fetch(`${API}/ticker/24hr?symbol=${sym}`,{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();if(token!==refreshToken)return;const pct=+d.priceChangePercent;$('#change24').textContent=`${pct>=0?'+':''}${fmt(pct,2)}%`,$('#change24').className=pct>=0?'up':'down';$('#high24').textContent=formatPrice(+d.highPrice);$('#low24').textContent=formatPrice(+d.lowPrice);$('#volume24').textContent=fmt(+d.quoteVolume/1e6,2)+'M USDT';}catch{}}
+  function closeSocket(){if(retryTimer)clearTimeout(retryTimer);retryTimer=null;if(socket){socket.onclose=null;socket.onerror=null;socket.close();socket=null}}
+  function connect(token){closeSocket();if(token!==refreshToken)return;setConnection(retry?'connecting':'live',retry?'Đang kết nối lại':'Đang kết nối');const ws=new WebSocket(`${WS}/${symbol.toLowerCase()}@kline_${interval}`);socket=ws;
+    ws.onopen=()=>{if(token!==refreshToken)return;retry=0;setConnection('live','Trực tiếp');$('#feedNote').textContent=`Binance Spot · ${symbol} · ${interval}`};
+    ws.onmessage=e=>{if(token!==refreshToken)return;try{const m=JSON.parse(e.data);if(m.k)updateLast(m.k)}catch{}};
+    ws.onerror=()=>{setConnection('off','Mất kết nối');try{ws.close()}catch{}};
+    ws.onclose=()=>{if(token!==refreshToken)return;setConnection('off','Đang kết nối lại');retry=Math.min(retry+1,6);retryTimer=setTimeout(()=>connect(token),Math.min(1000*2**(retry-1),15000))};
+  }
+  async function loadMarket(nextSymbol=symbol,nextInterval=interval){
+    symbol=nextSymbol.toUpperCase().replace(/[^A-Z0-9]/g,'');interval=nextInterval;localStorage.setItem('chartflow-symbol',symbol);localStorage.setItem('chartflow-interval',interval);setActive();$('#pairName').textContent=symbol.replace(/USDT$/,'/USDT');$('#lastPrice').textContent='—';$('#high24').textContent='—';$('#low24').textContent='—';$('#volume24').textContent='—';$('#change24').textContent='—';$('#empty').hidden=false;$('#empty').textContent='Đang tải dữ liệu thị trường thật…';setConnection('connecting','Đang tải');const token=++refreshToken;retry=0;closeSocket();
+    if(!/^[A-Z0-9]{5,20}$/.test(symbol)){$('#empty').textContent='Mã thị trường không hợp lệ.';setConnection('off','Lỗi mã');return}
+    try{
+      const res=await fetch(`${API}/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=500`,{cache:'no-store'});if(!res.ok)throw new Error(res.status===400?'Không tìm thấy cặp giao dịch này trên Binance Spot.':'Không lấy được dữ liệu từ Binance.');const raw=await res.json();if(!Array.isArray(raw))throw new Error('Dữ liệu Binance trả về không đúng định dạng.');if(token!==refreshToken)return;
+      candles=raw.map(x=>({time:Math.floor(x[0]/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));applyData();chart.timeScale().fitContent();$('#empty').hidden=true;await get24h(symbol,token);connect(token);
+    }catch(e){if(token!==refreshToken)return;$('#empty').hidden=false;$('#empty').textContent=e.message||'Không kết nối được dữ liệu thật. Hãy thử lại.';setConnection('off','Không có dữ liệu');notify(e.message||'Kết nối Binance thất bại')}
+  }
+  async function loadSymbols(){try{const r=await fetch(`${API}/exchangeInfo?permissions=SPOT`,{cache:'force-cache'});if(!r.ok)return;const data=await r.json();validSymbols=new Set(data.symbols.filter(s=>s.status==='TRADING'&&s.quoteAsset==='USDT').map(s=>s.symbol));}catch{}}
+  function renderWatchlist(){const list=$('#watchlist'),mobile=$('#mobileWatch');list.replaceChildren();mobile.replaceChildren();for(const s of COMMON){const label=labels[s]||s.replace('USDT','');const b=document.createElement('button');b.className='watch';b.dataset.symbol=s;b.innerHTML=`<b>${label}</b><small>${s.replace('USDT','/USDT')}</small><span class="change muted" data-change="${s}">···</span>`;b.addEventListener('click',()=>loadMarket(s,interval));list.append(b);const m=document.createElement('button');m.textContent=s.replace('USDT','/USDT');m.dataset.symbol=s;m.addEventListener('click',()=>loadMarket(s,interval));mobile.append(m)}setActive();refreshWatchChanges()}
+  async function refreshWatchChanges(){for(const s of COMMON){try{const r=await fetch(`${API}/ticker/24hr?symbol=${s}`,{cache:'no-store'});if(!r.ok)continue;const d=await r.json(),el=document.querySelector(`[data-change="${s}"]`),p=+d.priceChangePercent;if(el){el.textContent=`${p>=0?'+':''}${fmt(p,2)}%`;el.className='change '+(p>=0?'up':'down')}}catch{}}}
+  $('#symbolSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const s=e.currentTarget.value.trim().toUpperCase().replace('/','');if(!/^[A-Z0-9]{5,20}$/.test(s)){notify('Nhập mã dạng BTCUSDT hoặc ETHUSDT');return}loadMarket(s,interval);e.currentTarget.blur()}});
+  $$('.time-btn').forEach(b=>b.addEventListener('click',()=>loadMarket(symbol,b.dataset.interval)));
+  $('#chartType').addEventListener('click',()=>{isLine=!isLine;candlesSeries.applyOptions({visible:!isLine});lineSeries.applyOptions({visible:isLine});$('#chartType').textContent=isLine?'Đường ▾':'Nến ▾'});
+  $('#smaToggle').addEventListener('click',e=>{smaOn=!smaOn;smaSeries.applyOptions({visible:smaOn});e.currentTarget.classList.toggle('active',smaOn);e.currentTarget.textContent=smaOn?'SMA 20 ✓':'SMA 20'});
+  $('#resetZoom').addEventListener('click',()=>chart.timeScale().fitContent());
+  renderWatchlist();loadSymbols();loadMarket(symbol,interval);setInterval(refreshWatchChanges,60000);
+})();
+</script>
+</body>
+</html>
