@@ -1,22 +1,37 @@
-# ChartFlow — crypto chart thời gian thực
+# ChartFlow Futures — biểu đồ và bộ lọc Binance
 
-Website tĩnh tiếng Việt dùng **dữ liệu Spot thật** từ Binance Public Market Data API và WebSocket. Không dùng dữ liệu demo, không cần API key, backend hay domain riêng. Biểu đồ chạy bằng TradingView Lightweight Charts.
+Website tĩnh tiếng Việt sử dụng dữ liệu **Binance USDⓈ-M Futures thật** qua public REST API và WebSocket. Trang chỉ đọc dữ liệu thị trường; không dùng dữ liệu giả, không yêu cầu API key hay backend.
 
-## Có trong bản hiện tại
+## Chức năng
 
-- Nến và đường giá; khung 1 phút, 5 phút, 15 phút, 1 giờ, 4 giờ, 1 ngày.
-- Giá cập nhật qua WebSocket; OHLC, khối lượng, SMA 20 và thống kê 24 giờ.
-- Bảng toàn bộ cặp Spot USDT đang giao dịch trên Binance, tìm kiếm và sắp xếp theo giá, biến động hoặc khối lượng 24 giờ.
-- Bấm một dòng trong bảng để mở cặp đó trên biểu đồ; danh sách giá cập nhật qua WebSocket.
-- Bộ quét tùy chọn tìm các cặp có giá hiện tại trên EMA200 H4 và EMA34 H1 cùng lúc; có tiến độ, lọc kết quả và cache EMA 15 phút trong trình duyệt.
-- Danh sách cặp theo dõi, tìm mã giao dịch, phóng to/thu nhỏ và kéo biểu đồ.
-- Tự thử kết nối lại khi WebSocket rớt; bố cục dùng được trên điện thoại.
+- Biểu đồ nến và đường giá khung 1 phút, 5 phút, 15 phút, 1 giờ, 4 giờ, 1 ngày; dữ liệu nến và giá từ USDⓈ-M Futures.
+- Bảng các hợp đồng perpetual ký quỹ USDT đang giao dịch, Futures volume 24 giờ, tìm kiếm và sắp xếp.
+- Năm bộ lọc có checkbox bật/tắt riêng: volume Futures tối thiểu (mặc định 8M USDT), H4 trend, H1 trend, volume spike H1 (mặc định 1.5×), EMA20 reclaim H1.
+- H4/H1 có thể bật tắt từng điều kiện con. Chọn chỉ hiện coin đạt tất cả hoặc đạt một phần điều kiện; trạng thái từng bộ lọc và số lượng khớp được hiển thị trong bảng.
+- Nút **ÁP DỤNG BỘ LỌC** quét nến Futures cần thiết; **XÓA BỘ LỌC** đưa bảng về toàn bộ hợp đồng.
 
-Đây là **bản chart MVP**, không phải bản sao đầy đủ TradingView. “Toàn bộ thị trường” ở bảng là toàn bộ cặp USDT Binance Spot đang cho phép giao dịch, không phải mọi token trên mọi sàn. EMA được tính từ nến đã đóng gần nhất; điều kiện so sánh dùng giá hiện tại và kết quả EMA được cache tối đa 15 phút. Bấm quét để lấy kết quả mới; thời gian quét tùy kết nối và số cặp. Trang chỉ đọc giá Spot; không có tài khoản, đặt lệnh, ví, Futures, dữ liệu đa sàn, đồng bộ layout hoặc công cụ vẽ nâng cao. Nguồn dữ liệu là Binance nên giá/khối lượng có thể khác sàn khác. API công khai và CDN cần Internet.
+## Cách tính tín hiệu
+
+- H4/H1 lấy nến USDⓈ-M Futures đã đóng từ `/fapi/v1/klines`; EMA tính theo công thức chuẩn `alpha = 2 / (period + 1)` trên chuỗi close nhận từ API. Giá hiện tại dùng ticker Futures.
+- H4 kiểm tra giá Futures hiện tại trên EMA200 và EMA20 trên EMA50, tùy checkbox.
+- H1 kiểm tra giá Futures hiện tại trên EMA20, EMA20 trên EMA50 và EMA20 mới nhất cao hơn EMA20 của nến H1 đóng trước.
+- Volume spike so sánh quote volume USDT của nến H1 đã đóng gần nhất với trung bình 20 nến H1 đã đóng liền trước.
+- EMA20 reclaim chỉ dùng hai nến H1 đã đóng gần nhất: nến trước đóng dưới EMA20, nến mới nhất đóng trên EMA20, thân nến chiếm ít nhất 60% biên độ và close nằm trong 20% phía trên của biên độ.
+- Kết quả chỉ báo được cache trong trình duyệt đến lần đóng H1 kế tiếp (cộng 30 giây để Binance cập nhật nến). Bấm áp dụng lại sau đó để quét dữ liệu mới. Lần quét đầu cần tải nến cho các hợp đồng và có thể mất thời gian tùy mạng.
+
+EMA khởi tạo từ close đầu tiên trong cửa sổ lịch sử đã tải, sau đó tính đệ quy trên các close thực của Binance. Vì vậy nền tảng có lượng lịch sử khác nhau có thể hiển thị EMA hơi khác ở rìa; trang không tạo hoặc nội suy nến.
+
+## Nguồn dữ liệu
+
+- Binance USDⓈ-M Futures REST: `https://fapi.binance.com/fapi/v1`
+- Binance USDⓈ-M Futures WebSocket: `wss://fstream.binance.com/ws`
+- Biểu đồ: [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts), giấy phép Apache 2.0; attribution được hiển thị trên trang.
+
+Public API Futures dùng cho market data không cần API key. Xem [Binance Futures API docs](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data) và [Futures WebSocket docs](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-market-streams/Connect).
 
 ## Chạy trên máy
 
-Mở `index.html` trong trình duyệt có Internet. Nếu trình duyệt hạn chế tải file cục bộ, chạy một static server trong thư mục này, ví dụ:
+Mở `index.html` trong trình duyệt có Internet. Nếu cần static server:
 
 ```powershell
 python -m http.server 8000
@@ -24,19 +39,4 @@ python -m http.server 8000
 
 Sau đó mở `http://localhost:8000`.
 
-## Đưa lên mạng miễn phí
-
-GitHub Pages có thể host trang tĩnh miễn phí dưới địa chỉ dạng `https://TEN-TAI-KHOAN.github.io/chartflow-crypto/`; không cần mua tên miền.
-
-1. Tạo repository public tên `chartflow-crypto`.
-2. Đưa `index.html` lên thư mục gốc của repository.
-3. Mở **Settings → Pages**, chọn **Deploy from a branch**, nhánh `main`, thư mục `/(root)`, rồi Save.
-4. Đợi GitHub Pages triển khai và mở URL được hiển thị ở mục Pages.
-
-## Dữ liệu và giấy phép
-
-- Binance REST market data: `https://data-api.binance.vision/api/v3`
-- Binance public market WebSocket: `wss://data-stream.binance.vision/ws`
-- Thư viện biểu đồ: [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts), giấy phép Apache 2.0; attribution được hiển thị trong chân trang và logo attribution trong biểu đồ.
-
-Giá thị trường biến động liên tục; trang chỉ cung cấp dữ liệu và công cụ hiển thị, không phải tư vấn đầu tư hoặc công cụ đặt lệnh.
+Giá Futures biến động nhanh và có rủi ro đòn bẩy; trang chỉ cung cấp dữ liệu tham khảo, không phải tư vấn đầu tư hay công cụ đặt lệnh.
